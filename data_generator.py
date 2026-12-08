@@ -3,8 +3,11 @@ import pandas as pd
 
 def generate_battery_data() -> pd.DataFrame:
     # Creates battery data from mathematical functions.
-    # This forms highly sanitised data so it is only used for testing purposes
-    # Author: 
+    # This forms highly sanitised data (with random normal noise) so it is only used for testing purposes
+    # Author: Jabir
+    #
+    # Output:
+    # data_frame: A pandas data frame containing the current, voltage, and temperature
 
     ARRAY_LENGTHS: int = 1000 # It will decide how long the graph arrays should
 
