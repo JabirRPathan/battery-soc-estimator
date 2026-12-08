@@ -7,7 +7,7 @@ def generate_battery_data() -> pd.DataFrame:
     # Author: Jabir
     #
     # Output:
-    # data_frame: A pandas data frame containing the current, voltage, and temperature
+    #   data_frame: A pandas data frame containing the current, voltage, and temperature
 
     ARRAY_LENGTHS: int = 1000 # It will decide how long the graph arrays should
 
