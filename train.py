@@ -19,6 +19,26 @@ def array_scaler(raw_array: np.ndarray) -> np.ndarray:
     scaled_array: np.ndarray = (raw_array - min_value_array) / (max_value_array - min_value_array)
     return scaled_array
 
+def linear_step_calculator(current_layer: np.ndarray, weight: np.ndarray, bias: np.ndarray) -> np.ndarray:
+    # Calculates the linear array for the next layer in the neural network in the forward pass.
+    # WARNING: It is your job to input dimensionally consistent matrices.
+    #
+    # Input:
+    #   current_layer: Activation array of the current layer
+    #   weight: Array of weights to multiply the input layer by
+    #   bias: Array of the bias to add to the multiplied matrices
+    #
+    # Output:
+    #   linear_array: Linear stepped array of the next layer
+    #
+    # Author: Jabir
+
+    return weight @ current_layer + bias
+
+def ReLU(X: np.ndarray) -> np.ndarray:
+    # Wrapper of the np.maximum function to make my code more readable
+    return np.maximum(0, X)
+
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv("battery_data_frame.csv")
 inputArray: np.ndarray = batteryDataFrame[["Voltage", "Current", "Temperature"]].to_numpy()
@@ -36,3 +56,28 @@ trainingSetInput: np.ndarray = inputArray[:, 0:800]
 testingSetInput: np.ndarray = inputArray[:, 800:]
 trainingSetOutput: np.ndarray = outputArray[:, 0:800]
 testingSetOutput: np.ndarray = outputArray[:, 800:]
+
+# Weights and biases initialisation
+weightOne: np.ndarray = np.random.randn(5,3) * 0.01
+weightTwo: np.ndarray = np.random.randn(5,5) * 0.01
+weightThree: np.ndarray = np.random.randn(5,5) * 0.01
+weightFour: np.ndarray = np.random.randn(5,5) * 0.01
+weightFive: np.ndarray = np.random.randn(1,5) * 0.01
+
+biasOne: np.ndarray = np.zeros((5,1))
+biasTwo: np.ndarray = np.zeros((5,1))
+biasThree: np.ndarray = np.zeros((5,1))
+biasFour: np.ndarray = np.zeros((5,1))
+biasFive: np.ndarray = np.zeros((1,1))
+
+# Calculate the linear steps
+linOne: np.ndarray = linear_step_calculator(trainingSetInput, weightOne, biasOne)
+actOne: np.ndarray = ReLU(linOne)
+linTwo: np.ndarray = linear_step_calculator(actOne, weightTwo, biasTwo)
+actTwo: np.ndarray = ReLU(linTwo)
+linThree: np.ndarray = linear_step_calculator(actTwo, weightThree, biasThree)
+actThree: np.ndarray = ReLU(linThree)
+linFour: np.ndarray = linear_step_calculator(actThree, weightFour, biasFour)
+actFour: np.ndarray = ReLU(linFour)
+#Final step in a linear step only, no activation function needed
+actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
