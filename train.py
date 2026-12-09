@@ -39,6 +39,26 @@ def ReLU(X: np.ndarray) -> np.ndarray:
     # Wrapper of the np.maximum function to make my code more readable
     return np.maximum(0, X)
 
+def calculate_huber_loss(prediction: np.ndarray, reference: np.ndarray, threshold: float) -> float:
+    # Applies mean absolute error to errors above the threshold.
+    # Applies mean squared error to errors below the threshold.
+    #
+    # Input:
+    #   prediction: Input array where the loss has to be applied
+    #   reference: Reference array of the desired values
+    #   threshold: The threshold to check the values againsts
+    #
+    # Output:
+    #   mean_cost: Average cost of the network
+    #
+    # Author: Jabir
+
+    error: np.ndarray = prediction - reference
+    error = np.abs(error)
+    loss: np.ndarray = np.where(error > threshold, threshold*(error - 0.5*threshold), 0.5*(error**2))
+
+    return np.mean(loss)
+
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv("battery_data_frame.csv")
 inputArray: np.ndarray = batteryDataFrame[["Voltage", "Current", "Temperature"]].to_numpy()
