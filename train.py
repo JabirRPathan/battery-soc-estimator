@@ -107,6 +107,27 @@ def bias_gradient_calculator(lin_step_grad: np.ndarray) -> np.ndarray:
 
     return np.sum(lin_step_grad, axis=1, keepdims=True)
 
+def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_step_grad: np.ndarray, weight: np.ndarray) -> np.ndarray:
+    # Returns the gradient for a linear step
+    # WARNING: Keep dimensions consistent and it only works if the activation function inbetween was ReLU
+    #
+    # Input:
+    #   current_lin_step: Array of the linear step for which you want the gradient of
+    #   infront_lin_step_grade: Gradient array of the linear step infront of the target array
+    #   weight: Array of the weights in between the layers
+    #
+    # Output: linear step gradient for the target linear step
+    #
+    # Author: Jabir
+
+    return (np.transpose(weight) @ infront_lin_step_grad) * ReLU_derivative(current_lin_step)
+
+
+# Data Handling and Setup
+
+# Constants
+HUBER_LOSS_THRESHOLD: float = 1
+
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv("battery_data_frame.csv")
 inputArray: np.ndarray = batteryDataFrame[["Voltage", "Current", "Temperature"]].to_numpy()
@@ -138,6 +159,9 @@ biasThree: np.ndarray = np.zeros((5,1))
 biasFour: np.ndarray = np.zeros((5,1))
 biasFive: np.ndarray = np.zeros((1,1))
 
+
+# Forward Propagation
+
 # Calculate the linear steps
 linOne: np.ndarray = linear_step_calculator(trainingSetInput, weightOne, biasOne)
 actOne: np.ndarray = ReLU(linOne)
@@ -149,3 +173,14 @@ linFour: np.ndarray = linear_step_calculator(actThree, weightFour, biasFour)
 actFour: np.ndarray = ReLU(linFour)
 #Final step in a linear step only, no activation function needed
 actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
+
+
+# Back Propagation
+
+linFiveGrad: np.ndarray = calculate_huber_loss_derivative(actFive, outputArray, HUBER_LOSS_THRESHOLD)
+weightFiveGrad: np.ndarray = weight_gradient_calculator(linFiveGrad, actFour)
+biasFiveGrad: np.ndarray = bias_gradient_calculator(linFiveGrad)
+
+linFourGrad: np.ndarray = linear_step_gradient_calculator(linFour, linFiveGrad, weightFive)
+weightFourGrad: np.ndarray = weight_gradient_calculator(linFourGrad, actThree)
+biasFourGrad: np.ndarray = bias_gradient_calculator(linFourGrad)
