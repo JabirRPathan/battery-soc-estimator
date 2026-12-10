@@ -184,3 +184,15 @@ biasFiveGrad: np.ndarray = bias_gradient_calculator(linFiveGrad)
 linFourGrad: np.ndarray = linear_step_gradient_calculator(linFour, linFiveGrad, weightFive)
 weightFourGrad: np.ndarray = weight_gradient_calculator(linFourGrad, actThree)
 biasFourGrad: np.ndarray = bias_gradient_calculator(linFourGrad)
+
+linThreeGrad: np.ndarray = linear_step_gradient_calculator(linThree, linFourGrad, weightFour)
+weightThreeGrad: np.ndarray = weight_gradient_calculator(linThreeGrad, actTwo)
+biasThreeGrad: np.ndarray = bias_gradient_calculator(linThreeGrad)
+
+linTwoGrad: np.ndarray = linear_step_gradient_calculator(linTwo, linThreeGrad, weightThree)
+weightTwoGrad: np.ndarray = weight_gradient_calculator(linTwoGrad, actOne)
+biasTwoGrad: np.ndarray = bias_gradient_calculator(linTwoGrad)
+
+linOneGrad: np.ndarray = linear_step_gradient_calculator(linOne, linTwoGrad, weightTwo)
+weightOneGrad: np.ndarray = weight_gradient_calculator(linOneGrad, trainingSetInput)
+biasOneGrad: np.ndarray = bias_gradient_calculator(linOneGrad)
