@@ -28,8 +28,7 @@ def linear_step_calculator(current_layer: np.ndarray, weight: np.ndarray, bias: 
     #   weight: Array of weights to multiply the input layer by
     #   bias: Array of the bias to add to the multiplied matrices
     #
-    # Output:
-    #   linear_array: Linear stepped array of the next layer
+    # Output: Linear stepped array of the next layer
     #
     # Author: Jabir
 
@@ -48,8 +47,7 @@ def calculate_huber_loss(prediction: np.ndarray, reference: np.ndarray, threshol
     #   reference: Reference array of the desired values
     #   threshold: The threshold to check the values againsts
     #
-    # Output:
-    #   mean_cost: Average cost of the network
+    # Output: Average cost of the network
     #
     # Author: Jabir
 
@@ -58,6 +56,56 @@ def calculate_huber_loss(prediction: np.ndarray, reference: np.ndarray, threshol
     loss: np.ndarray = np.where(error > threshold, threshold*(error - 0.5*threshold), 0.5*(error**2))
 
     return np.mean(loss)
+
+def calculate_huber_loss_derivative(prediction: np.ndarray, reference: np.ndarray, threshold: float) -> np.ndarray:
+    # Applies mean absolute error to errors above the threshold.
+    # Applies mean squared error to errors below the threshold.
+    #
+    # Input:
+    #   prediction: Input array where the loss has to be applied
+    #   reference: Reference array of the desired values
+    #   threshold: The threshold to check the values againsts
+    #
+    # Output: Array of the derivative of huber loss
+    #
+    # Author: Jabir
+
+    error: np.ndarray = prediction - reference
+
+    # Divide the gradient array by the number of examples
+    return (np.where(np.abs(error) > threshold, threshold*np.sign(error), error))/prediction.shape[1]
+
+def ReLU_derivative(X: np.ndarray) -> np.ndarray:
+    # Finds the derivative of the elements in an array for the activation function ReLU
+
+    return np.where(X > 0, 1, 0)
+
+def weight_gradient_calculator(lin_step_grad: np.ndarray, act: np.ndarray) -> np.ndarray:
+    # Returns the weight gradient array for a given linear step gradient and activation array
+    # WARNING: It is your job to keep the dimensions consistent
+    #
+    # Inputs:
+    #   lin_step_grad: The linear step gradient array
+    #   act: The activation array
+    #
+    # Output: The multiplication of the lin_step * transpose(act)
+    #
+    # Author: Jabir
+
+    return lin_step_grad @ np.transpose(act)
+
+def bias_gradient_calculator(lin_step_grad: np.ndarray) -> np.ndarray:
+    # Returns the bias gradient array for a given linear step gradient array
+    # WARNING: It is your job to keep the dimensions consistent
+    #
+    # Input:
+    #   lin_step_grad: The linear step gradient array
+    #
+    # Output: the bias gradient array
+    #
+    # Author: Jabir
+
+    return np.sum(lin_step_grad, axis=1, keepdims=True)
 
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv("battery_data_frame.csv")
