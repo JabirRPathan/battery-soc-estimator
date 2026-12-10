@@ -169,18 +169,18 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
         # Update Parameters
 
         # Updating the weights
-        weightOne -= weightOneGrad*learning_rate
-        weightTwo -= weightTwoGrad*learning_rate
-        weightThree -= weightThreeGrad*learning_rate
-        weightFour -= weightFourGrad*learning_rate
-        weightFive -= weightFiveGrad*learning_rate
+        weightOne -= weightOneGrad * learning_rate
+        weightTwo -= weightTwoGrad * learning_rate
+        weightThree -= weightThreeGrad * learning_rate
+        weightFour -= weightFourGrad * learning_rate
+        weightFive -= weightFiveGrad * learning_rate
 
         # Updating the biases
-        biasOne -= biasOneGrad*learning_rate
-        biasTwo -= biasTwoGrad*learning_rate
-        biasThree -= biasThreeGrad*learning_rate
-        biasFour -= biasFourGrad*learning_rate
-        biasFive -= biasFiveGrad*learning_rate
+        biasOne -= biasOneGrad * learning_rate
+        biasTwo -= biasTwoGrad * learning_rate
+        biasThree -= biasThreeGrad * learning_rate
+        biasFour -= biasFourGrad * learning_rate
+        biasFive -= biasFiveGrad * learning_rate
 
 
 
