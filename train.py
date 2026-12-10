@@ -127,6 +127,7 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
+LEARNING_RATE: float = 0.05
 
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv("battery_data_frame.csv")
@@ -196,3 +197,20 @@ biasTwoGrad: np.ndarray = bias_gradient_calculator(linTwoGrad)
 linOneGrad: np.ndarray = linear_step_gradient_calculator(linOne, linTwoGrad, weightTwo)
 weightOneGrad: np.ndarray = weight_gradient_calculator(linOneGrad, trainingSetInput)
 biasOneGrad: np.ndarray = bias_gradient_calculator(linOneGrad)
+
+
+# Update Parameters
+
+# Updating the weights
+weightOne -= weightOneGrad*LEARNING_RATE
+weightTwo -= weightTwoGrad*LEARNING_RATE
+weightThree -= weightThreeGrad*LEARNING_RATE
+weightFour -= weightFourGrad*LEARNING_RATE
+weightFive -= weightFiveGrad*LEARNING_RATE
+
+# Updating the biases
+biasOne -= biasOneGrad*LEARNING_RATE
+biasTwo -= biasTwoGrad*LEARNING_RATE
+biasThree -= biasThreeGrad*LEARNING_RATE
+biasFour -= biasFourGrad*LEARNING_RATE
+biasFive -= biasFiveGrad*LEARNING_RATE
