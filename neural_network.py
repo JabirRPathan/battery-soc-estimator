@@ -129,11 +129,12 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
     num_of_input_features: int = training_input.shape[0]
     num_of_output_neurons: int = training_output.shape[0]
 
-    weightOne: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,num_of_input_features) * 0.01
-    weightTwo: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
-    weightThree: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
-    weightFour: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
-    weightFive: np.ndarray = np.random.randn(num_of_output_neurons,HIDDEN_LAYER_SIZE) * 0.01
+    # Use He initialisation for the weights array
+    weightOne: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,num_of_input_features) * np.sqrt(2.0/num_of_input_features)
+    weightTwo: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * np.sqrt(2.0/HIDDEN_LAYER_SIZE)
+    weightThree: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * np.sqrt(2.0/HIDDEN_LAYER_SIZE)
+    weightFour: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * np.sqrt(2.0/HIDDEN_LAYER_SIZE)
+    weightFive: np.ndarray = np.random.randn(num_of_output_neurons,HIDDEN_LAYER_SIZE) * np.sqrt(2.0/HIDDEN_LAYER_SIZE)
 
     biasOne: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
     biasTwo: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
