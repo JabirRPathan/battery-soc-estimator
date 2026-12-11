@@ -1,6 +1,8 @@
 import numpy as np
 import pandas as pd
 
+from neural_network import train_network
+
 def array_scaler(raw_array: np.ndarray) -> np.ndarray:
     # Takes an array of raw values and outputs a scaled array
     # Values in the array are scaled along rows and scales the values between 0 and 1
@@ -43,3 +45,10 @@ trainingSetInput: np.ndarray = inputArray[:, 0:800]
 testingSetInput: np.ndarray = inputArray[:, 800:]
 trainingSetOutput: np.ndarray = outputArray[:, 0:800]
 testingSetOutput: np.ndarray = outputArray[:, 800:]
+
+
+# Call the training function
+
+trainedParameters: tuple[np.ndarray, ...] = train_network(trainingSetInput, trainingSetOutput, TOTAL_ITERATIONS, LEARNING_RATE)
+
+weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = trainedParameters
