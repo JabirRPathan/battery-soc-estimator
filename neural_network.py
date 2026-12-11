@@ -1,5 +1,4 @@
 import numpy as np
-import pandas as pd
 
 def linear_step_calculator(current_layer: np.ndarray, weight: np.ndarray, bias: np.ndarray) -> np.ndarray:
     # Calculates the linear array for the next layer in the neural network in the forward pass.
@@ -34,10 +33,10 @@ def calculate_huber_loss(prediction: np.ndarray, reference: np.ndarray, threshol
     # Author: Jabir
 
     error: np.ndarray = prediction - reference
-    error = np.abs(error)
-    loss: np.ndarray = np.where(error > threshold, threshold*(error - 0.5*threshold), 0.5*(error**2))
+    abs_error = np.abs(error)
+    loss: np.ndarray = np.where(abs_error > threshold, threshold*(abs_error - 0.5*threshold), 0.5*(error**2))
 
-    return np.mean(loss)
+    return float(np.mean(loss))
 
 def calculate_huber_loss_derivative(prediction: np.ndarray, reference: np.ndarray, threshold: float) -> np.ndarray:
     # Applies mean absolute error to errors above the threshold.
@@ -106,25 +105,41 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
+HIDDEN_LAYER_SIZE: int = 5
 
 
 # NN's Engine
-def train_network(training_input: np.ndarray, training_output: np.ndarray, total_iterations: int, learning_rate: float) -> None:
-    # 
+def train_network(training_input: np.ndarray, training_output: np.ndarray, total_iterations: int, learning_rate: float) -> tuple[np.ndarray, ...]:
+    # Takes the training set and the corresponding output set, and trains the network for a specified number of iterations
+    # using a specified learning rate.
+    # WARNING: It is your job to keep the arrays dimensionally consistent
+    #
+    # Inputs:
+    #   training_input: Array of input training data set (dimensions: input features * number of examples)
+    #   training_output: Array of output training data set (dimensions: output neuron * number of examples)
+    #   total_iterations: Number of iteration the training should be done for
+    #   learning_rate: By how much should the parameters change every pass
+    #
+    # Output: tuple of the tuned parameters
+    #
+    # Author: Jabir
 
     # Weights and biases initialisation
 
-    weightOne: np.ndarray = np.random.randn(5,3) * 0.01
-    weightTwo: np.ndarray = np.random.randn(5,5) * 0.01
-    weightThree: np.ndarray = np.random.randn(5,5) * 0.01
-    weightFour: np.ndarray = np.random.randn(5,5) * 0.01
-    weightFive: np.ndarray = np.random.randn(1,5) * 0.01
+    num_of_input_features: int = training_input.shape[0]
+    num_of_output_neurons: int = training_output.shape[0]
 
-    biasOne: np.ndarray = np.zeros((5,1))
-    biasTwo: np.ndarray = np.zeros((5,1))
-    biasThree: np.ndarray = np.zeros((5,1))
-    biasFour: np.ndarray = np.zeros((5,1))
-    biasFive: np.ndarray = np.zeros((1,1))
+    weightOne: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,num_of_input_features) * 0.01
+    weightTwo: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
+    weightThree: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
+    weightFour: np.ndarray = np.random.randn(HIDDEN_LAYER_SIZE,HIDDEN_LAYER_SIZE) * 0.01
+    weightFive: np.ndarray = np.random.randn(num_of_output_neurons,HIDDEN_LAYER_SIZE) * 0.01
+
+    biasOne: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
+    biasTwo: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
+    biasThree: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
+    biasFour: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
+    biasFive: np.ndarray = np.zeros((num_of_output_neurons,1))
 
     for iteration in range(total_iterations):
 
@@ -141,6 +156,12 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
         actFour: np.ndarray = ReLU(linFour)
         #Final step in a linear step only, no activation function needed
         actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
+
+
+        # Check the cost
+        
+        if (iteration % (total_iterations//10) == 0) or (iteration == total_iterations - 1):
+            print(f"Iteration: {iteration} | Cost: {calculate_huber_loss(actFive, training_output, HUBER_LOSS_THRESHOLD)}")
 
 
         # Back Propagation
@@ -181,6 +202,8 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
         biasThree -= biasThreeGrad * learning_rate
         biasFour -= biasFourGrad * learning_rate
         biasFive -= biasFiveGrad * learning_rate
+
+    return weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive
 
 
 
