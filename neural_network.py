@@ -105,7 +105,7 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
-HIDDEN_LAYER_SIZE: int = 5
+HIDDEN_LAYER_SIZE: int = 50
 
 
 # NN's Engine
@@ -207,4 +207,38 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
     return weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive
 
 
+# NN's test bench
+def test_network(testing_input: np.ndarray, testing_output: np.ndarray, parameters: tuple[np.ndarray, ...]) -> tuple[float, np.ndarray]:
+    # Takes the testing data sets as arrays along with the updated parameters
+    # and gives the cost of the network without doing any further back propagation
+    # WARNING: Your job to keep the dimensions consistent
+    # 
+    # Inputs:
+    #   testing_input: An array of the input testing data
+    #   testing_output: An array of the output testing data
+    #   parameters: A tuple containing the update parameters (WARNING: tuple should be formatted with all the weights then all the bias IN ORDER)
+    #
+    # Output: The mean cost of the network with the training data
+    #
+    # Author: Jabir
 
+
+    # Parse the parameter tuple
+    weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = parameters
+
+
+    # Forward Propagation
+    
+    # Calculate the linear steps
+    linOne: np.ndarray = linear_step_calculator(testing_input, weightOne, biasOne)
+    actOne: np.ndarray = ReLU(linOne)
+    linTwo: np.ndarray = linear_step_calculator(actOne, weightTwo, biasTwo)
+    actTwo: np.ndarray = ReLU(linTwo)
+    linThree: np.ndarray = linear_step_calculator(actTwo, weightThree, biasThree)
+    actThree: np.ndarray = ReLU(linThree)
+    linFour: np.ndarray = linear_step_calculator(actThree, weightFour, biasFour)
+    actFour: np.ndarray = ReLU(linFour)
+    #Final step in a linear step only, no activation function needed
+    actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
+
+    return calculate_huber_loss(actFive, testing_output, HUBER_LOSS_THRESHOLD), actFive
