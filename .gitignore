@@ -1,6 +1,6 @@
 battery_soc_env/
 __pycache__/
-data/nasa_raw/data/
+data/nasa_raw/data
 *.pyc
 .DS_Store
 *.png
