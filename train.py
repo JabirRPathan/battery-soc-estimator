@@ -26,7 +26,7 @@ def array_scaler(raw_array: np.ndarray) -> np.ndarray:
 # Data Handling and Setup
 
 # Constants
-TOTAL_EPOCHS: int = 5
+TOTAL_EPOCHS: int = 10
 LEARNING_RATE: float = 0.05
 DATA_FILE_PATH: str = "data/processed/unified_battery_data.csv"
 
@@ -57,12 +57,70 @@ testingSetOutput: np.ndarray = outputArray[:, int(0.8*inputArray.shape[1]):]
 # Call the training function
 
 trainedParameters: tuple[np.ndarray, ...] = train_network(trainingSetInput, trainingSetOutput, TOTAL_EPOCHS, LEARNING_RATE)
-print("Training complete")
+print('Training Complete')
 
 finalCost: float
 testPredictions: np.ndarray
 
 finalCost, testPredictions = test_network(testingSetInput, testingSetOutput, trainedParameters)
-print("Testing Complete")
+print('Testing Complete')
 
 print(f"Testing Cost: {finalCost}")
+
+
+# Plot the Graphs
+
+# Flatten the two y-axis arrays
+testingSetOutput = testingSetOutput.flatten()
+testPredictions = testPredictions.flatten()
+
+# Sort the arrays back into order using sorted index list to create a graph from 1.0 to 0
+sortedOutputIndices: np.ndarray = np.argsort(testingSetOutput)
+sortedPredictions: np.ndarray = testPredictions[sortedOutputIndices]
+sortedTestOutput: np.ndarray = testingSetOutput[sortedOutputIndices]
+
+# Create the parity plot
+plt.figure(figsize=(8, 8))
+
+plt.scatter(sortedTestOutput, sortedPredictions, alpha=0.2, color="blue", label="Test Predictions")
+plt.plot([0, 1], [0, 1], color="red", linestyle="--", linewidth=2, label="Perfect Prediction (y=x)")
+
+plt.xlim(0, 1)
+plt.ylim(0, 1)
+plt.xlabel("Actual SOC")
+plt.ylabel("Predicted SOC")
+plt.title("Parity Plot: Actual vs Predicted SOC")
+plt.legend()
+plt.grid(True)
+plt.savefig("parity_plot.png", dpi=300, bbox_inches="tight")
+
+print("Parity Plot Picture Saved")
+
+# Create the discharge curve
+xAxis = np.arange(len(sortedTestOutput))
+
+plt.figure(figsize=(10, 6))
+
+plt.plot(xAxis, sortedTestOutput[::-1], color="blue", label="Actual SOC")
+plt.plot(xAxis, sortedPredictions[::-1], color="orange", label="Predicted SOC")
+
+plt.xlabel("Discharge Progression")
+plt.ylabel("State of Charge (SOC)")
+plt.title("Actual vs Predicted SOC Discharge Curve")
+plt.legend()
+plt.grid(True)
+
+plt.savefig("discharge_curve.png", dpi=300, bbox_inches="tight")
+
+print("Discharge Curve Picture Saved")
+
+
+# Save the Parameters
+
+weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = trainedParameters
+
+np.savez("models/nasa_battery_model_30901.npz", 
+         weightOne=weightOne, weightTwo=weightTwo, weightThree=weightThree, weightFour=weightFour, weightFive=weightFive, 
+         biasOne=biasOne, biasTwo=biasTwo, biasThree=biasThree, biasFour=biasFour, biasFive=biasFive)
+
+print("Parameters Saved")

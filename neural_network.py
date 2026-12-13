@@ -105,7 +105,7 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
-HIDDEN_LAYER_SIZE: int = 50
+HIDDEN_LAYER_SIZE: int = 100
 BATCH_SIZE: int = 1024
 
 
@@ -173,7 +173,7 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
             # Check the cost every 100 batches
             
             if (batch_number % 100 == 0) or (end_index == num_of_examples):
-                print(f"Batch: {batch_number} | Cost: {calculate_huber_loss(actFive, batch_output, HUBER_LOSS_THRESHOLD)}")
+                print(f"Epoch: {epoch} | Batch: {batch_number} | Cost: {calculate_huber_loss(actFive, batch_output, HUBER_LOSS_THRESHOLD)}")
 
 
             # Back Propagation
