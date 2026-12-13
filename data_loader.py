@@ -41,11 +41,8 @@ for x in range(len(filesToProcess)):
     # Clip SOC to ensure it stays between 0.0 and 1.0
     raw_data_frame["SOC"] = raw_data_frame["SOC"].clip(lower=0.0, upper=1.0)
 
-    # Drop the columns we don't need for the neural network
-    columns_to_drop = ["Time", "Current_load", "Voltage_load", "Delta_t", "Ah_step", "Cumulative_Ah"]
-    raw_data_frame.drop(columns=columns_to_drop, inplace=True)
-
-    # Calculate mean voltage of the last 10 voltages
+    # Calculate mean voltage of the last 10 and 50 voltages
+    raw_data_frame["Voltage_mean_50"] = raw_data_frame["Voltage_measured"].rolling(50).mean()
     raw_data_frame["Voltage_mean_10"] = raw_data_frame["Voltage_measured"].rolling(10).mean()
 
     # Find the difference between the last voltage and current voltage
@@ -53,6 +50,10 @@ for x in range(len(filesToProcess)):
 
     # Drop all the NaN values
     raw_data_frame.dropna(inplace=True)
+
+    # Drop the columns we don't need for the neural network
+    columns_to_drop = ["Time", "Current_load", "Voltage_load", "Delta_t", "Ah_step", "Cumulative_Ah"]
+    raw_data_frame.drop(columns=columns_to_drop, inplace=True)
 
     # Save the discharge number for which this data frame is for
     raw_data_frame["Discharge_Number"] = x

@@ -25,9 +25,9 @@ trainDataFrame: pd.DataFrame = batteryDataFrame[batteryDataFrame["Discharge_Numb
 testDataFrame: pd.DataFrame = batteryDataFrame[batteryDataFrame["Discharge_Number"].isin(testIDs)]
 
 # Read the inputs and output coloumn
-trainingSetInput: np.ndarray = trainDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_10", "Delta_V"]].to_numpy()
+trainingSetInput: np.ndarray = trainDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_50", "Voltage_mean_10", "Delta_V"]].to_numpy()
 trainingSetOutput: np.ndarray = trainDataFrame[["SOC"]].to_numpy()
-testingSetInput: np.ndarray = testDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_10", "Delta_V"]].to_numpy()
+testingSetInput: np.ndarray = testDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_50", "Voltage_mean_10", "Delta_V"]].to_numpy()
 testingSetOutput: np.ndarray = testDataFrame[["SOC"]].to_numpy()
 
 # Transpose the arrays
@@ -117,7 +117,7 @@ print("Discharge Curve Picture Saved")
 
 weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = trainedParameters
 
-np.savez("models/nasa_battery_model_50561.npz", 
+np.savez("models/nasa_battery_model_50689.npz", 
          weightOne=weightOne, weightTwo=weightTwo, weightThree=weightThree, weightFour=weightFour, weightFive=weightFive, 
          biasOne=biasOne, biasTwo=biasTwo, biasThree=biasThree, biasFour=biasFour, biasFive=biasFive)
 
