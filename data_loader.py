@@ -45,6 +45,18 @@ for x in range(len(filesToProcess)):
     columns_to_drop = ["Time", "Current_load", "Voltage_load", "Delta_t", "Ah_step", "Cumulative_Ah"]
     raw_data_frame.drop(columns=columns_to_drop, inplace=True)
 
+    # Calculate mean voltage of the last 10 voltages
+    raw_data_frame["Voltage_mean_10"] = raw_data_frame["Voltage_measured"].rolling(10).mean()
+
+    # Find the difference between the last voltage and current voltage
+    raw_data_frame["Delta_V"] = raw_data_frame["Voltage_measured"].diff()
+
+    # Drop all the NaN values
+    raw_data_frame.dropna(inplace=True)
+
+    # Save the discharge number for which this data frame is for
+    raw_data_frame["Discharge_Number"] = x
+
     if x == 0:
         raw_data_frame.to_csv(OUTPUT_FILE_PATH, mode="w", header=True, index=False)
     else:

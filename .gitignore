@@ -4,4 +4,3 @@ data/nasa_raw/data
 data/processed/unified_battery_data.csv
 *.pyc
 .DS_Store
-*.png

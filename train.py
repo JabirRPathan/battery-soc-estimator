@@ -4,24 +4,6 @@ import matplotlib.pyplot as plt
 
 from neural_network import train_network, test_network
 
-def array_scaler(raw_array: np.ndarray) -> np.ndarray:
-    # Takes an array of raw values and outputs a scaled array
-    # Values in the array are scaled along rows and scales the values between 0 and 1
-    #
-    # Input:
-    #   raw_array: Array of raw values
-    #
-    # Output:
-    #   scaled_array: Array of scaled values between 0 and 1
-    #
-    # Author: Jabir
-
-    min_value_array: np.ndarray = np.min(raw_array, axis=1, keepdims=True)
-    max_value_array: np.ndarray = np.max(raw_array, axis=1, keepdims=True)
-
-    scaled_array: np.ndarray = (raw_array - min_value_array) / (max_value_array - min_value_array)
-    return scaled_array
-
 
 # Data Handling and Setup
 
@@ -30,29 +12,37 @@ TOTAL_EPOCHS: int = 50
 LEARNING_RATE: float = 0.01
 DATA_FILE_PATH: str = "data/processed/unified_battery_data.csv"
 
-# Read the data frame from the CSV file and split the coloumns into the input and output arrays
+# Read the data frame from the CSV file
 batteryDataFrame: pd.DataFrame = pd.read_csv(DATA_FILE_PATH)
-inputArray: np.ndarray = batteryDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity"]].to_numpy()
-outputArray: np.ndarray = batteryDataFrame[["SOC"]].to_numpy()
-
-# Data fram formats the arrays as 1000 rows and 3/1 cols thus, transpose to give the format:
-# features as rows and examples as cols
-# Afterwards, scale the arrays
-inputArray = array_scaler(np.transpose(inputArray))
-outputArray = array_scaler(np.transpose(outputArray))
-
-# Randomise the data set
-shuffledIndex: np.ndarray = np.random.permutation(inputArray.shape[1])
-inputArray = inputArray[:, shuffledIndex]
-outputArray = outputArray[:, shuffledIndex]
+uniqueIDs: np.ndarray = batteryDataFrame["Discharge_Number"].unique()
 
 
-# Split the arrays into training and testing sets
-# First 80% are training and the rest are testing sets
-trainingSetInput: np.ndarray = inputArray[:, 0:int(0.8*inputArray.shape[1])]
-testingSetInput: np.ndarray = inputArray[:, int(0.8*inputArray.shape[1]):]
-trainingSetOutput: np.ndarray = outputArray[:, 0:int(0.8*inputArray.shape[1])]
-testingSetOutput: np.ndarray = outputArray[:, int(0.8*inputArray.shape[1]):]
+# Randomise the data set based on the cycels and split the frame
+np.random.shuffle(uniqueIDs)
+trainIDs: np.ndarray = uniqueIDs[:int(len(uniqueIDs) * 0.8)]
+testIDs: np.ndarray = uniqueIDs[int(len(uniqueIDs) * 0.8):]
+trainDataFrame: pd.DataFrame = batteryDataFrame[batteryDataFrame["Discharge_Number"].isin(trainIDs)]
+testDataFrame: pd.DataFrame = batteryDataFrame[batteryDataFrame["Discharge_Number"].isin(testIDs)]
+
+# Read the inputs and output coloumn
+trainingSetInput: np.ndarray = trainDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_10", "Delta_V"]].to_numpy()
+trainingSetOutput: np.ndarray = trainDataFrame[["SOC"]].to_numpy()
+testingSetInput: np.ndarray = testDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity", "Voltage_mean_10", "Delta_V"]].to_numpy()
+testingSetOutput: np.ndarray = testDataFrame[["SOC"]].to_numpy()
+
+# Transpose the arrays
+trainingSetInput = np.transpose(trainingSetInput)
+trainingSetOutput = np.transpose(trainingSetOutput)
+testingSetInput = np.transpose(testingSetInput)
+testingSetOutput = np.transpose(testingSetOutput)
+
+# Scale the input arrays based on the training data
+trainInputMin: np.ndarray = np.min(trainingSetInput, axis=1, keepdims=True)
+trainInputMax: np.ndarray = np.max(trainingSetInput, axis=1, keepdims=True)
+
+trainingSetInput = (trainingSetInput - trainInputMin) / (trainInputMax - trainInputMin)
+testingSetInput = (testingSetInput - trainInputMin) / (trainInputMax - trainInputMin)
+
 
 # Call the training function
 
@@ -85,7 +75,11 @@ sortedTestOutput: np.ndarray = testingSetOutput[sortedOutputIndices]
 # Create the parity plot
 plt.figure(figsize=(8, 8))
 
+slope, intercept = np.polyfit(sortedTestOutput, sortedPredictions, 1)
+best_fit_line = slope * sortedTestOutput + intercept
+
 plt.scatter(sortedTestOutput, sortedPredictions, alpha=0.2, color="blue", label="Test Predictions")
+plt.plot(sortedTestOutput, best_fit_line, color="green", linewidth=2, label="Line of Best Fit")
 plt.plot([0, 1], [0, 1], color="red", linestyle="--", linewidth=2, label="Perfect Prediction (y=x)")
 
 plt.xlim(0, 1)
@@ -104,8 +98,9 @@ xAxis = np.arange(len(sortedTestOutput))
 
 plt.figure(figsize=(10, 6))
 
-plt.plot(xAxis, sortedTestOutput[::-1], color="blue", label="Actual SOC")
 plt.plot(xAxis, sortedPredictions[::-1], color="orange", label="Predicted SOC")
+plt.plot(xAxis, sortedTestOutput[::-1], color="blue", label="Actual SOC")
+
 
 plt.xlabel("Discharge Progression")
 plt.ylabel("State of Charge (SOC)")
@@ -122,7 +117,7 @@ print("Discharge Curve Picture Saved")
 
 weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = trainedParameters
 
-np.savez("models/nasa_battery_model_30901.npz", 
+np.savez("models/nasa_battery_model_50561.npz", 
          weightOne=weightOne, weightTwo=weightTwo, weightThree=weightThree, weightFour=weightFour, weightFive=weightFive, 
          biasOne=biasOne, biasTwo=biasTwo, biasThree=biasThree, biasFour=biasFour, biasFive=biasFive)
 

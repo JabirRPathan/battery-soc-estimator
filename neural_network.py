@@ -105,7 +105,7 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
-HIDDEN_LAYER_SIZE: int = 100
+HIDDEN_LAYER_SIZE: int = 128
 BATCH_SIZE: int = 1024
 
 
