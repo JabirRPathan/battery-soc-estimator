@@ -6,6 +6,7 @@ metadataFrame: pd.DataFrame = pd.read_csv("data/nasa_raw/metadata.csv")
 
 # Only select the entries with the type set to discharge
 dischargeDataFrame: pd.DataFrame = metadataFrame[metadataFrame["type"] == 'discharge']
+dischargeDataFrame["Capacity"] = pd.to_numeric(dischargeDataFrame["Capacity"], errors="coerce") # Turn the Capacity coloumn to numeric values
 dischargeDataFrame = dischargeDataFrame[dischargeDataFrame["Capacity"] > 0]
 
 # Save the filenames and battery capacities of these entries
