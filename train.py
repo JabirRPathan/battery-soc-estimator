@@ -26,7 +26,7 @@ def array_scaler(raw_array: np.ndarray) -> np.ndarray:
 # Data Handling and Setup
 
 # Constants
-TOTAL_ITERATIONS: int = 100
+TOTAL_EPOCHS: int = 5
 LEARNING_RATE: float = 0.05
 DATA_FILE_PATH: str = "data/processed/unified_battery_data.csv"
 
@@ -56,7 +56,7 @@ testingSetOutput: np.ndarray = outputArray[:, int(0.8*inputArray.shape[1]):]
 
 # Call the training function
 
-trainedParameters: tuple[np.ndarray, ...] = train_network(trainingSetInput, trainingSetOutput, TOTAL_ITERATIONS, LEARNING_RATE)
+trainedParameters: tuple[np.ndarray, ...] = train_network(trainingSetInput, trainingSetOutput, TOTAL_EPOCHS, LEARNING_RATE)
 print("Training complete")
 
 finalCost: float

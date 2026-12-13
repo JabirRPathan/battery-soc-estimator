@@ -106,11 +106,12 @@ def linear_step_gradient_calculator(current_lin_step: np.ndarray, infront_lin_st
 # Constants
 HUBER_LOSS_THRESHOLD: float = 1
 HIDDEN_LAYER_SIZE: int = 50
+BATCH_SIZE: int = 1024
 
 
 # NN's Engine
-def train_network(training_input: np.ndarray, training_output: np.ndarray, total_iterations: int, learning_rate: float) -> tuple[np.ndarray, ...]:
-    # Takes the training set and the corresponding output set, and trains the network for a specified number of iterations
+def train_network(training_input: np.ndarray, training_output: np.ndarray, total_epochs: int, learning_rate: float) -> tuple[np.ndarray, ...]:
+    # Takes the training set and the corresponding output set, and trains the network for a specified number of epochs
     # using a specified learning rate.
     # WARNING: It is your job to keep the arrays dimensionally consistent
     #
@@ -126,6 +127,7 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
 
     # Weights and biases initialisation
 
+    num_of_examples: int = training_input.shape[1]
     num_of_input_features: int = training_input.shape[0]
     num_of_output_neurons: int = training_output.shape[0]
 
@@ -142,67 +144,79 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
     biasFour: np.ndarray = np.zeros((HIDDEN_LAYER_SIZE,1))
     biasFive: np.ndarray = np.zeros((num_of_output_neurons,1))
 
-    for iteration in range(total_iterations):
+    for epoch in range(total_epochs):
 
-        # Forward Propagation
+        batch_number: int = 1 # This number will be used to track the cost
+        for start_index in range(0, num_of_examples, BATCH_SIZE):
 
-        # Calculate the linear steps
-        linOne: np.ndarray = linear_step_calculator(training_input, weightOne, biasOne)
-        actOne: np.ndarray = ReLU(linOne)
-        linTwo: np.ndarray = linear_step_calculator(actOne, weightTwo, biasTwo)
-        actTwo: np.ndarray = ReLU(linTwo)
-        linThree: np.ndarray = linear_step_calculator(actTwo, weightThree, biasThree)
-        actThree: np.ndarray = ReLU(linThree)
-        linFour: np.ndarray = linear_step_calculator(actThree, weightFour, biasFour)
-        actFour: np.ndarray = ReLU(linFour)
-        #Final step in a linear step only, no activation function needed
-        actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
+            end_index = min(start_index + BATCH_SIZE, num_of_examples) # prevents end_index from being out of bounds
 
+            # Create batch inputs and outputs
 
-        # Check the cost
-        
-        if (iteration % (total_iterations//10) == 0) or (iteration == total_iterations - 1):
-            print(f"Iteration: {iteration} | Cost: {calculate_huber_loss(actFive, training_output, HUBER_LOSS_THRESHOLD)}")
+            batch_input: np.ndarray = training_input[:, start_index:end_index]
+            batch_output: np.ndarray = training_output[:, start_index:end_index]
+            # Forward Propagation
 
-
-        # Back Propagation
-
-        linFiveGrad: np.ndarray = calculate_huber_loss_derivative(actFive, training_output, HUBER_LOSS_THRESHOLD)
-        weightFiveGrad: np.ndarray = weight_gradient_calculator(linFiveGrad, actFour)
-        biasFiveGrad: np.ndarray = bias_gradient_calculator(linFiveGrad)
-
-        linFourGrad: np.ndarray = linear_step_gradient_calculator(linFour, linFiveGrad, weightFive)
-        weightFourGrad: np.ndarray = weight_gradient_calculator(linFourGrad, actThree)
-        biasFourGrad: np.ndarray = bias_gradient_calculator(linFourGrad)
-
-        linThreeGrad: np.ndarray = linear_step_gradient_calculator(linThree, linFourGrad, weightFour)
-        weightThreeGrad: np.ndarray = weight_gradient_calculator(linThreeGrad, actTwo)
-        biasThreeGrad: np.ndarray = bias_gradient_calculator(linThreeGrad)
-
-        linTwoGrad: np.ndarray = linear_step_gradient_calculator(linTwo, linThreeGrad, weightThree)
-        weightTwoGrad: np.ndarray = weight_gradient_calculator(linTwoGrad, actOne)
-        biasTwoGrad: np.ndarray = bias_gradient_calculator(linTwoGrad)
-
-        linOneGrad: np.ndarray = linear_step_gradient_calculator(linOne, linTwoGrad, weightTwo)
-        weightOneGrad: np.ndarray = weight_gradient_calculator(linOneGrad, training_input)
-        biasOneGrad: np.ndarray = bias_gradient_calculator(linOneGrad)
+            # Calculate the linear steps
+            linOne: np.ndarray = linear_step_calculator(batch_input, weightOne, biasOne)
+            actOne: np.ndarray = ReLU(linOne)
+            linTwo: np.ndarray = linear_step_calculator(actOne, weightTwo, biasTwo)
+            actTwo: np.ndarray = ReLU(linTwo)
+            linThree: np.ndarray = linear_step_calculator(actTwo, weightThree, biasThree)
+            actThree: np.ndarray = ReLU(linThree)
+            linFour: np.ndarray = linear_step_calculator(actThree, weightFour, biasFour)
+            actFour: np.ndarray = ReLU(linFour)
+            #Final step in a linear step only, no activation function needed
+            actFive: np.ndarray = linear_step_calculator(actFour, weightFive, biasFive)
 
 
-        # Update Parameters
+            # Check the cost every 100 batches
+            
+            if (batch_number % 100 == 0) or (end_index == num_of_examples):
+                print(f"Batch: {batch_number} | Cost: {calculate_huber_loss(actFive, batch_output, HUBER_LOSS_THRESHOLD)}")
 
-        # Updating the weights
-        weightOne -= weightOneGrad * learning_rate
-        weightTwo -= weightTwoGrad * learning_rate
-        weightThree -= weightThreeGrad * learning_rate
-        weightFour -= weightFourGrad * learning_rate
-        weightFive -= weightFiveGrad * learning_rate
 
-        # Updating the biases
-        biasOne -= biasOneGrad * learning_rate
-        biasTwo -= biasTwoGrad * learning_rate
-        biasThree -= biasThreeGrad * learning_rate
-        biasFour -= biasFourGrad * learning_rate
-        biasFive -= biasFiveGrad * learning_rate
+            # Back Propagation
+
+            linFiveGrad: np.ndarray = calculate_huber_loss_derivative(actFive, batch_output, HUBER_LOSS_THRESHOLD)
+            weightFiveGrad: np.ndarray = weight_gradient_calculator(linFiveGrad, actFour)
+            biasFiveGrad: np.ndarray = bias_gradient_calculator(linFiveGrad)
+
+            linFourGrad: np.ndarray = linear_step_gradient_calculator(linFour, linFiveGrad, weightFive)
+            weightFourGrad: np.ndarray = weight_gradient_calculator(linFourGrad, actThree)
+            biasFourGrad: np.ndarray = bias_gradient_calculator(linFourGrad)
+
+            linThreeGrad: np.ndarray = linear_step_gradient_calculator(linThree, linFourGrad, weightFour)
+            weightThreeGrad: np.ndarray = weight_gradient_calculator(linThreeGrad, actTwo)
+            biasThreeGrad: np.ndarray = bias_gradient_calculator(linThreeGrad)
+
+            linTwoGrad: np.ndarray = linear_step_gradient_calculator(linTwo, linThreeGrad, weightThree)
+            weightTwoGrad: np.ndarray = weight_gradient_calculator(linTwoGrad, actOne)
+            biasTwoGrad: np.ndarray = bias_gradient_calculator(linTwoGrad)
+
+            linOneGrad: np.ndarray = linear_step_gradient_calculator(linOne, linTwoGrad, weightTwo)
+            weightOneGrad: np.ndarray = weight_gradient_calculator(linOneGrad, batch_input)
+            biasOneGrad: np.ndarray = bias_gradient_calculator(linOneGrad)
+
+
+            # Update Parameters
+
+            # Updating the weights
+            weightOne -= weightOneGrad * learning_rate
+            weightTwo -= weightTwoGrad * learning_rate
+            weightThree -= weightThreeGrad * learning_rate
+            weightFour -= weightFourGrad * learning_rate
+            weightFive -= weightFiveGrad * learning_rate
+
+            # Updating the biases
+            biasOne -= biasOneGrad * learning_rate
+            biasTwo -= biasTwoGrad * learning_rate
+            biasThree -= biasThreeGrad * learning_rate
+            biasFour -= biasFourGrad * learning_rate
+            biasFive -= biasFiveGrad * learning_rate
+
+            # Update the batch number
+            batch_number += 1
 
     return weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive
 
