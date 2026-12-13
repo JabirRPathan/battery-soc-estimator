@@ -32,7 +32,7 @@ DATA_FILE_PATH: str = "data/processed/unified_battery_data.csv"
 
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
 batteryDataFrame: pd.DataFrame = pd.read_csv(DATA_FILE_PATH)
-inputArray: np.ndarray = batteryDataFrame[["Voltage", "Current", "Temperature", "Capacity"]].to_numpy()
+inputArray: np.ndarray = batteryDataFrame[["Voltage_measured", "Current_measured", "Temperature_measured", "Capacity"]].to_numpy()
 outputArray: np.ndarray = batteryDataFrame[["SOC"]].to_numpy()
 
 # Data fram formats the arrays as 1000 rows and 3/1 cols thus, transpose to give the format:
