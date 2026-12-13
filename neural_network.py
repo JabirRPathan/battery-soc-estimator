@@ -172,7 +172,7 @@ def train_network(training_input: np.ndarray, training_output: np.ndarray, total
 
             # Check the cost every 100 batches
             
-            if (batch_number % 100 == 0) or (end_index == num_of_examples):
+            if ((epoch % (int(total_epochs//10)) == 0) or (epoch == total_epochs - 1)) and ((batch_number % 100 == 0) or (end_index == num_of_examples)):
                 print(f"Epoch: {epoch} | Batch: {batch_number} | Cost: {calculate_huber_loss(actFive, batch_output, HUBER_LOSS_THRESHOLD)}")
 
 

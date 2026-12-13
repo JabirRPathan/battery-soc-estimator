@@ -26,8 +26,8 @@ def array_scaler(raw_array: np.ndarray) -> np.ndarray:
 # Data Handling and Setup
 
 # Constants
-TOTAL_EPOCHS: int = 10
-LEARNING_RATE: float = 0.05
+TOTAL_EPOCHS: int = 50
+LEARNING_RATE: float = 0.01
 DATA_FILE_PATH: str = "data/processed/unified_battery_data.csv"
 
 # Read the data frame from the CSV file and split the coloumns into the input and output arrays
@@ -64,6 +64,9 @@ testPredictions: np.ndarray
 
 finalCost, testPredictions = test_network(testingSetInput, testingSetOutput, trainedParameters)
 print('Testing Complete')
+
+# Clip the predictions between 0 and 1
+testPredictions = np.clip(testPredictions, 0.0, 1.0)
 
 print(f"Testing Cost: {finalCost}")
 
