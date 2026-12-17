@@ -118,7 +118,7 @@ print("Discharge Curve Picture Saved")
 weightOne, weightTwo, weightThree, weightFour, weightFive, biasOne, biasTwo, biasThree, biasFour, biasFive = trainedParameters
 
 np.savez("models/nasa_battery_model_50689.npz", 
-         trainInputMax = trainInputMax, trainInputMin =trainInputMin,
+         trainInputMax=trainInputMax, trainInputMin=trainInputMin,
          weightOne=weightOne, weightTwo=weightTwo, weightThree=weightThree, weightFour=weightFour, weightFive=weightFive, 
          biasOne=biasOne, biasTwo=biasTwo, biasThree=biasThree, biasFour=biasFour, biasFive=biasFive)
 
